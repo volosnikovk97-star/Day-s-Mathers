@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Свет, который всегда с нами</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0f24;--paper:#1b1a35;--paper2:#23213f;--ink:#f3ead6;--soft:#b9b3d1;--gold:#ffd36e;--glow:#ffb347}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 0%,#252a5c,var(--bg) 70%);color:var(--ink);font-family:Lora,Georgia,serif}
+canvas{position:fixed;inset:0;z-index:0}
+#wrap{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#sparks{display:flex;gap:10px;margin-bottom:12px;height:18px}
+#sparks i{width:14px;height:14px;border-radius:50%;border:1px solid #6d6a94;transition:.8s}
+#sparks i.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 14px 3px var(--glow)}
+#book{width:100%;max-width:640px;background:linear-gradient(135deg,var(--paper),var(--paper2));border:1px solid #4a4676;border-radius:10px 18px 18px 10px;box-shadow:-10px 0 0 -2px #14132b,0 20px 60px #000a,inset 0 0 40px #0006;padding:32px 28px;min-height:420px;perspective:1000px}
+#page{transition:opacity .5s,transform .5s;transform-origin:left center;animation:in .7s}
+#page.out{opacity:0;transform:rotateY(-25deg)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1,h2{font-family:'Marck Script',cursive;font-weight:400;color:var(--gold);text-align:center;margin:0 0 10px;text-shadow:0 0 18px #ffb34766}
+h1{font-size:clamp(38px,9vw,58px);line-height:1.05}h2{font-size:clamp(30px,7vw,40px)}
+.kick{text-align:center;color:var(--soft);font-size:13px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+p{line-height:1.65;font-size:17px;margin:12px 0}
+.c{text-align:center}.soft{color:var(--soft);font-style:italic}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.btn{display:block;margin:22px auto 0;background:linear-gradient(#ffd36e,#f0a53a);color:#2a1c05;border:0;border-radius:30px;padding:13px 30px;font-weight:600;font-size:17px;box-shadow:0 0 24px #ffb34755;transition:.2s}
+.btn:hover{transform:scale(1.04)}
+.sky{position:relative;height:250px;border-radius:12px;background:radial-gradient(ellipse at 50% 100%,#1d2a5a,#0a0d22);overflow:hidden;margin:14px 0 8px;border:1px solid #3d4a7a}
+.star{background:radial-gradient(circle,rgba(255,211,110,calc(var(--a,0)*.9)),transparent 70%);border:0;color:#6d6a94;font-size:32px;width:76px;height:76px;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;transition:color .3s;animation:tw 3s infinite}
+.sky .star{position:absolute;margin:-38px}
+.star.lit{color:var(--gold);text-shadow:0 0 22px var(--glow);animation:none;background:radial-gradient(circle,#ffd36e55,transparent 70%)}
+@keyframes tw{50%{color:#9a96c4}}
+.mem{min-height:78px;text-align:center;font-style:italic;color:var(--gold);padding-top:4px}
+.spark{text-align:center;margin:20px 0 0;animation:in 1s}
+.spark b{display:inline-block;font-size:44px;animation:pop 1.2s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-90deg);filter:blur(8px)}60%{transform:scale(1.5)}}
+.spark div{color:var(--gold);font-size:18px;margin-top:4px}
+.big{width:180px;height:180px;margin:10px auto;position:relative}
+.big svg{width:100%;height:100%;filter:drop-shadow(0 0 25px #ffb347);animation:pulse 3s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.bs{display:block;margin:14px auto;width:150px;height:150px;font-size:96px}
+.fin p,.lines p{opacity:0;animation:fade 1.6s forwards}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="wrap"><div id="sparks"></div><div id="book"><div id="page"></div></div></div>
+<script>
+(function(){var c=document.getElementById('cv'),x=c.getContext('2d'),s=[];
+function r(){c.width=innerWidth;c.height=innerHeight;s=[];for(var i=0;i<120;i++)s.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.6+.3,p:Math.random()*6})}
+function d(t){x.clearRect(0,0,c.width,c.height);s.forEach(function(a){x.globalAlpha=.4+.5*Math.sin(t/900+a.p);x.fillStyle='#ffeec2';x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill()});requestAnimationFrame(d)}
+r();addEventListener('resize',r);d(0)})();
+
+var page=document.getElementById('page'),dots=document.getElementById('sparks');
+var NAMES=['Искра памяти','Искра заботы','Искра смелости','Искра веры'];
+var S;
+function reset(){S={protect:0,support:0,care:0,presence:0,n:0};dots.innerHTML='<i></i><i></i><i></i><i></i><i></i>'}
+function go(fn){page.classList.add('out');setTimeout(function(){page.innerHTML='';fn();page.classList.remove('out')},480)}
+function set(h){page.innerHTML=h}
+function done(next,btn){
+  dots.children[S.n].classList.add('on');
+  var el=document.createElement('div');el.className='spark';
+  el.innerHTML='<b>✨</b><div>'+NAMES[S.n]+' теперь с тобой</div>';
+  S.n++;page.appendChild(el);
+  var b=document.createElement('button');b.className='btn';b.textContent=btn||'Дальше';b.onclick=function(){go(next)};page.appendChild(b);
+}
+// механика: зажми и держи, чтобы зажечь
+function hold(el,cb,gate){
+  var v=0,dn=false,ok=false;
+  el.addEventListener('pointerdown',function(e){e.preventDefault();if(!ok&&(!gate||gate()))dn=true});
+  el.oncontextmenu=function(){return false};
+  addEventListener('pointerup',function(){dn=false});
+  addEventListener('pointercancel',function(){dn=false});
+  var t=setInterval(function(){
+    if(!document.body.contains(el)){clearInterval(t);return}
+    if(ok)return;
+    v=Math.max(0,Math.min(100,v+(dn?3.5:-3)));el.style.setProperty('--a',v/100);
+    if(v>=100){ok=true;dn=false;clearInterval(t);el.classList.add('lit');cb()}
+  },40)}
+
+function cover(){reset();
+set('<div class="kick">сказка для всех, у кого есть своя история</div><h1>Свет, который всегда с нами</h1><p class="c soft">Без правильных и неправильных ответов — только твои.</p><button class="btn" id="st">Начать путешествие</button>');
+document.getElementById('st').onclick=function(){go(prologue)}}
+
+function prologue(){
+set('<div class="kick">Пролог</div><h2>Небо без звёзд</h2><p>Давным-давно, в начале каждой истории, кто-то тихо зажигал маленькую звезду. Без слов и без награды. Эту звезду называли Светом, а ту, что её зажигала, — Хранительницей.</p><p>Она не носила корону. Она вставала ночью, согревала ладони, держала за руку, ждала у окна. Но люди выросли и забыли, откуда в них свет. Звёзды начали гаснуть.</p><p>Чтобы вернуть их, нужно пройти по следам Хранительницы и снова зажечь звёзды. Для этого достаточно вспомнить, что она делала для тебя.</p><p class="soft c">Зажигай звёзды так: нажми, не отпускай и держи, пока они не вспыхнут.</p><button class="btn" id="g">Идти по её следам</button>');
+document.getElementById('g').onclick=function(){go(function(){lvl(0)})}}
+
+var LV=[
+['Звёзды первых лет','Небо детства погасло. Света хватит только на две звезды. Выбери те, что тебе ближе.',
+ {protect:'Она заслоняла от ветра, и в мире становилось не страшно.',support:'Она говорила «давай ещё раз», когда не получалось с первого.',care:'Она грела молоко и укутывала до самого носа.',presence:'Она сидела рядом и ничего не просила взамен.'}],
+['Звёзды трудных дней','Здесь были дни, когда было тяжело. Зажги две звезды из четырёх.',
+ {protect:'Она не спала, пока ты не вернулся.',support:'Она верила в тебя, когда ты сам не верил.',care:'Она находила твоё любимое в самый плохой день.',presence:'Она молча обнимала, и слов не требовалось.'}],
+['Звёзды первой дороги','Ты уходил в большой мир. Зажги две звезды, которые светили тебе в пути.',
+ {protect:'Её «напиши, как доберёшься» значило «я рядом».',support:'Она отпускала тебя, хотя ей было страшно, потому что верила.',care:'Она клала в сумку то, о чём ты не просил.',presence:'Она всегда оставляла свет в окне.'}],
+['Звёзды взрослых лет','Ты вырос. Но свет тех звёзд всё ещё с тобой. Зажги две.',
+ {protect:'Она берегла для тебя место, куда всегда можно вернуться.',support:'Она радовалась твоим победам тише, чем ты, но сильнее всех.',care:'Её «ты поел?» было признанием в любви.',presence:'Ей не нужны были слова, хватало знать, что ты есть.'}]];
+var POS=[[18,32],[74,24],[40,72],[84,66]],TAGS=['protect','support','care','presence'];
+function lvl(i){
+  var L=LV[i],left=2,rot=TAGS.slice(i%4).concat(TAGS.slice(0,i%4));
+  set('<div class="kick">Уровень '+(i+1)+'</div><h2>'+L[0]+'</h2><p class="c">'+L[1]+'</p><div class="sky" id="sc"></div><div class="c soft" id="h">Нажми на звезду и держи</div><div class="mem" id="m">&nbsp;</div>');
+  var sc=document.getElementById('sc'),m=document.getElementById('m'),h=document.getElementById('h');
+  rot.forEach(function(tg,k){
+    var b=document.createElement('button');b.className='star';b.textContent='★';b.style.left=POS[k][0]+'%';b.style.top=POS[k][1]+'%';b.style.animationDelay=k*.6+'s';
+    hold(b,function(){
+      S[tg]++;left--;m.textContent=L[2][tg];
+      h.textContent=left?'Света хватит ещё на одну звезду':'Света больше нет, но этого достаточно';
+      if(!left)setTimeout(function(){done(i<3?function(){lvl(i+1)}:lvl5)},2600);
+    },function(){return left>0});
+    sc.appendChild(b)})}
+
+function lvl5(){
+set('<div class="kick">Источник света</div><h2>Кто она?</h2><div class="lines"><p class="c" style="animation-delay:.3s">Ты прошёл по её следам: тепло, вера, свет в окне.</p><p class="c" style="animation-delay:3s">Хранительница звёзд — не героиня сказки.</p><p class="c" style="animation-delay:5.2s;color:var(--gold)">Это человек, который склонился над тобой в самом начале твоей истории.</p><p class="c" style="animation-delay:7.8s">Ты знаешь, кто это. Тот, чей голос и тепло ты помнишь с самого начала.</p><p class="c soft" style="animation-delay:10.2s">Вспомни её лицо или голос. И зажги главную звезду: нажми и держи.</p></div><button class="star bs" id="bs" style="opacity:0;animation:fade 1.5s 11.5s forwards">★</button>');
+var b=document.getElementById('bs');
+hold(b,function(){setTimeout(function(){go(finale)},1600)})}
+
+var ENDS={
+protect:['Место, где не страшно','Для тебя любовь — это крепкая стена и тёплый свет в окне. Тот, кто когда-то сказал: «Не бойся, я здесь». И с тех пор в мире есть место, где не страшно.'],
+support:['Вера, которая сильнее сомнений','Для тебя любовь — это голос, который верит в тебя даже тогда, когда ты сам перестаёшь верить. Именно он поднимал тебя и говорил: «Всё получится».'],
+care:['Маленькие невидимые поступки','Для тебя любовь — это тысячи маленьких дел: шарф, ужин, «поел?», «как добрался?». Из них, как из звёздной пыли, и сложился твой свет.'],
+presence:['Просто быть рядом','Для тебя любовь — это присутствие. Тихий человек рядом, чашка чая и молчание, в котором тебя понимают без слов.']};
+function finale(){
+  var best='care',m=-1;TAGS.forEach(function(k){if(S[k]>m){m=S[k];best=k}});
+  dots.children[4].classList.add('on');
+  var e=ENDS[best];
+  set('<div class="fin"><div class="kick">Твой свет — '+e[0].toLowerCase()+'</div><div class="big"><svg viewBox="0 0 100 100"><path d="M50 8l11 27 29 3-22 19 7 29-25-15-25 15 7-29L10 38l29-3z" fill="#ffd36e"/></svg></div><h2>Искра любви</h2>'+
+  '<p class="c" style="animation-delay:.8s">Небо снова полно звёзд. И каждая из них — её тихий поступок.</p>'+
+  '<p class="c" style="animation-delay:3.2s">'+e[1]+'</p>'+
+  '<p class="c" style="animation-delay:6s;color:var(--gold)">Этот свет зажгла в тебе она. Он никуда не делся: он всё время был внутри.</p>'+
+  '<p class="c" style="animation-delay:9s">У каждого из нас своя история. Свои воспоминания. Свой путь.</p>'+
+  '<p class="c" style="animation-delay:12s">Но почти у каждого есть человек, с которого однажды началась наша история.</p>'+
+  '<p class="c" style="animation-delay:15s;color:var(--gold)">Сегодня мы хотим сказать спасибо всем мамам.<br>За свет, который они зажгли в нас.</p>'+
+  '<p class="c" style="animation-delay:18s">И за то, что даже став взрослыми, мы всё ещё можем найти дорогу домой.</p>'+
+  '<div style="opacity:0;animation:fade 1.5s 21s forwards"><p class="c soft">Позвони или напиши тому, о ком ты вспоминал. Прямо сейчас.</p><button class="btn" id="ag">Пройти путь ещё раз</button></div></div>');
+  document.getElementById('ag').onclick=function(){go(cover)}}
+cover();
+</script>
+</body>
+</html>
